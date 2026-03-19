@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relationship — 解锁</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #F0EDE8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+    }
+
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: #FAF8F5;
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 44px;
+      padding: 14px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .status-time { font-size: 15px; font-weight: 500; color: #1C1917; }
+    .status-icons { display: flex; gap: 6px; align-items: center; color: #1C1917; }
+
+    .app {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 24px 40px;
+      overflow-y: auto;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 32px;
+      margin-bottom: 20px;
+    }
+    .today-label { font-size: 12px; color: #8A8580; }
+    .question-number { font-size: 12px; color: #B8B2AC; }
+
+    .question-text {
+      font-family: 'Noto Serif SC', Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1C1917;
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+
+    /* Cards */
+    .cards-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-wrapper { display: flex; flex-direction: column; gap: 8px; }
+
+    .card-label {
+      font-size: 11px;
+      color: #8A8580;
+      font-weight: 500;
+      padding-left: 4px;
+    }
+
+    .answer-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .answer-card-text {
+      font-size: 15px;
+      color: #1C1917;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* Reveal animation */
+    .answer-card.reveal {
+      animation: revealCard 0.4s ease-out forwards;
+    }
+
+    @keyframes revealCard {
+      from {
+        filter: blur(8px);
+        opacity: 0.4;
+        transform: translateY(4px);
+      }
+      to {
+        filter: blur(0);
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Comment section */
+    .comment-section {
+      margin-top: 24px;
+    }
+
+    .comment-divider {
+      height: 1px;
+      background: #F0EDE8;
+      margin-bottom: 20px;
+    }
+
+    .comment-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .comment-avatar {
+      width: 28px;
+      height: 28px;
+      background: #E8E4DF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #8A8580;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .comment-placeholder {
+      font-size: 14px;
+      color: #C8C2BC;
+      font-weight: 300;
+    }
+
+    /* Existing comment */
+    .comment-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .comment-bubble {
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      flex: 1;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .comment-meta {
+      font-size: 11px;
+      color: #B8B2AC;
+      margin-bottom: 4px;
+    }
+
+    .comment-text {
+      font-size: 14px;
+      color: #1C1917;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* Reactions */
+    .reactions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .reaction-chip {
+      background: #fff;
+      border: 1px solid #E8E4DF;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: #3D3530;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+
+    .reaction-chip:hover {
+      background: #F5F1EC;
+      border-color: #D8D2CC;
+    }
+
+    .reaction-chip.active {
+      background: #3D3530;
+      color: #FAF8F5;
+      border-color: #3D3530;
+    }
+
+    /* Unlock badge */
+    .unlock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #F0F7F2;
+      color: #5C8A6E;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+          <rect x="0" y="3" width="3" height="9" rx="1" opacity="0.3"/>
+          <rect x="4.5" y="2" width="3" height="10" rx="1" opacity="0.5"/>
+          <rect x="9" y="0" width="3" height="12" rx="1" opacity="0.8"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="1"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor">
+          <rect x="0" y="1" width="21" height="10" rx="2.5" stroke="currentColor" stroke-width="1" fill="none" opacity="0.35"/>
+          <rect x="1.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor"/>
+          <path d="M23 4.5v3a1.5 1.5 0 000-3z" opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="app">
+      <div class="top-meta">
+        <span class="today-label">今天 · 3月9日</span>
+        <span class="question-number">No. 28 <span class="unlock-badge">✦ 已解锁</span></span>
+      </div>
+
+      <div class="question-text">疲惫时，你最喜欢用什么方式让自己放松？</div>
+
+      <div class="cards-section">
+        <div class="card-wrapper">
+          <div class="card-label">我</div>
+          <div class="answer-card">
+            <div class="answer-card-text">在浴缸里泡个澡，然后什么都不想，就这样发一会儿呆。也许再放一首很慢的歌。</div>
+          </div>
+        </div>
+
+        <div class="card-wrapper">
+          <div class="card-label">Ta</div>
+          <div class="answer-card reveal">
+            <div class="answer-card-text">找一部很长的纪录片，躺着看，不需要动脑筋的那种。或者就什么都不做，让脑子空着，哪怕只有半小时。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reactions -->
+      <div class="reactions">
+        <div class="reaction-chip active" onclick="toggleReaction(this)">没想到 🤔</div>
+        <div class="reaction-chip" onclick="toggleReaction(this)">好像哦 ✨</div>
+        <div class="reaction-chip" onclick="toggleReaction(this)">下次试试 👀</div>
+      </div>
+
+      <!-- Comments -->
+      <div class="comment-section">
+        <div class="comment-divider"></div>
+
+        <div class="comment-item">
+          <div class="comment-avatar">我</div>
+          <div class="comment-bubble">
+            <div class="comment-meta">刚刚</div>
+            <div class="comment-text">所以你平时喜欢看什么纪录片？</div>
+          </div>
+        </div>
+
+        <div class="comment-trigger" onclick="focusComment()">
+          <div class="comment-avatar">我</div>
+          <div class="comment-placeholder">说点什么…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleReaction(el) {
+      el.classList.toggle('active');
+    }
+    function focusComment() {
+      // In real app, would focus input
+    }
+  </script>
+</body>
+</html>

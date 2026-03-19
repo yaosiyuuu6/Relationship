@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relationship — 历史</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #F0EDE8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+    }
+
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: #FAF8F5;
+      border-radius: 44px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 44px;
+      padding: 14px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .status-time { font-size: 15px; font-weight: 500; color: #1C1917; }
+    .status-icons { display: flex; gap: 6px; align-items: center; color: #1C1917; }
+
+    /* Page header */
+    .page-header {
+      padding: 24px 24px 0;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-family: 'Noto Serif SC', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #1C1917;
+      margin-bottom: 8px;
+    }
+
+    /* Days badge */
+    .days-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 6px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 24px;
+    }
+
+    .days-number {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: #3D3530;
+    }
+
+    .days-text {
+      font-size: 13px;
+      color: #8A8580;
+    }
+
+    /* Scroll area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 24px 40px;
+    }
+
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* Month group */
+    .month-group {
+      margin-bottom: 8px;
+    }
+
+    .month-label {
+      font-size: 12px;
+      color: #B8B2AC;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+
+    /* History item */
+    .history-item {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+
+    .history-item:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .item-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-date {
+      font-size: 13px;
+      color: #8A8580;
+      font-weight: 400;
+      flex-shrink: 0;
+      width: 40px;
+    }
+
+    .item-question {
+      flex: 1;
+      font-size: 14px;
+      color: #1C1917;
+      font-weight: 400;
+      line-height: 1.4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-status {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #C8E6C9;
+      flex-shrink: 0;
+    }
+
+    .item-status.both { background: #5C8A6E; }
+    .item-status.one { background: #E8D5B0; }
+    .item-status.pending { background: #E0DBD6; }
+
+    /* Expanded item */
+    .item-expanded {
+      border-top: 1px solid #F5F1EC;
+    }
+
+    .item-answers {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-answer {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .mini-avatar {
+      width: 20px;
+      height: 20px;
+      background: #E8E4DF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #8A8580;
+      font-weight: 500;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .mini-text {
+      font-size: 13px;
+      color: #3D3530;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* Chevron */
+    .chevron {
+      transition: transform 0.2s ease;
+      color: #C8C2BC;
+    }
+
+    .history-item.open .chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+          <rect x="0" y="3" width="3" height="9" rx="1" opacity="0.3"/>
+          <rect x="4.5" y="2" width="3" height="10" rx="1" opacity="0.5"/>
+          <rect x="9" y="0" width="3" height="12" rx="1" opacity="0.8"/>
+          <rect x="13.5" y="0" width="2.5" height="12" rx="1"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor">
+          <rect x="0" y="1" width="21" height="10" rx="2.5" stroke="currentColor" stroke-width="1" fill="none" opacity="0.35"/>
+          <rect x="1.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor"/>
+          <path d="M23 4.5v3a1.5 1.5 0 000-3z" opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="page-header">
+      <div class="page-title">我们的回忆</div>
+      <div class="days-badge">
+        <span class="days-number">28</span>
+        <span class="days-text">天了，你们一直在聊</span>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- March -->
+      <div class="month-group">
+        <div class="month-label">3 月</div>
+
+        <!-- Today - expanded -->
+        <div class="history-item open" onclick="toggleItem(this)">
+          <div class="item-header">
+            <span class="item-date">今天</span>
+            <span class="item-question">疲惫时，你最喜欢用什么方式让自己放松？</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </div>
+          <div class="item-expanded">
+            <div class="item-answers">
+              <div class="mini-answer">
+                <div class="mini-avatar">我</div>
+                <div class="mini-text">在浴缸里泡个澡，然后什么都不想，就这样发一会儿呆。</div>
+              </div>
+              <div class="mini-answer">
+                <div class="mini-avatar">Ta</div>
+                <div class="mini-text">找一部很长的纪录片，躺着看，不需要动脑筋的那种。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-item" onclick="toggleItem(this)">
+          <div class="item-header">
+            <span class="item-date">8日</span>
+            <span class="item-question">你最喜欢对方哪一种穿搭风格？</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </div>
+          <div class="item-expanded" style="display:none;">
+            <div class="item-answers">
+              <div class="mini-answer">
+                <div class="mini-avatar">我</div>
+                <div class="mini-text">穿宽松棉麻的样子，随意又舒服，感觉很真实。</div>
+              </div>
+              <div class="mini-answer">
+                <div class="mini-avatar">Ta</div>
+                <div class="mini-text">素净一点的，没有太多图案，干净感很好。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-item" onclick="toggleItem(this)">
+          <div class="item-header">
+            <span class="item-date">7日</span>
+            <span class="item-question">一起去过的地方中，哪一个让你印象最深？</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </div>
+          <div class="item-expanded" style="display:none;">
+            <div class="item-answers">
+              <div class="mini-answer">
+                <div class="mini-avatar">我</div>
+                <div class="mini-text">那次去乌镇，下雨天，路上没什么人，特别安静。</div>
+              </div>
+              <div class="mini-answer">
+                <div class="mini-avatar">Ta</div>
+                <div class="mini-text">也是乌镇，没想到你也记得那次。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-item" onclick="toggleItem(this)">
+          <div class="item-header">
+            <span class="item-date">6日</span>
+            <span class="item-question">你最近单曲循环的是哪首歌？</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </div>
+          <div class="item-expanded" style="display:none;">
+            <div class="item-answers">
+              <div class="mini-answer">
+                <div class="mini-avatar">我</div>
+                <div class="mini-text">《夜空中最亮的星》，某天晚上突然就想听了。</div>
+              </div>
+              <div class="mini-answer">
+                <div class="mini-avatar">Ta</div>
+                <div class="mini-text">最近是 Sufjan Stevens 的 Death With Dignity，有点伤，但很好听。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- February -->
+      <div class="month-group">
+        <div class="month-label">2 月</div>
+
+        <div class="history-item" onclick="toggleItem(this)">
+          <div class="item-header">
+            <span class="item-date">28日</span>
+            <span class="item-question">如果可以一起开一家小店，你最希望卖什么？</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </div>
+          <div class="item-expanded" style="display:none;">
+            <div class="item-answers">
+              <div class="mini-answer">
+                <div class="mini-avatar">我</div>
+                <div class="mini-text">书店，但只卖我们都觉得好的书。</div>
+              </div>
+              <div class="mini-answer">
+                <div class="mini-avatar">Ta</div>
+                <div class="mini-text">咖啡和花，在一个光线很好的地方。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-item" onclick="toggleItem(this)">
+          <div class="item-header">
+            <span class="item-date">14日</span>
+            <span class="item-question">对方做过最让你感动的事情是什么？</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </div>
+          <div class="item-expanded" style="display:none;">
+            <div class="item-answers">
+              <div class="mini-answer">
+                <div class="mini-avatar">我</div>
+                <div class="mini-text">生病那次，你跑来给我带粥，我没说过但一直记着。</div>
+              </div>
+              <div class="mini-answer">
+                <div class="mini-avatar">Ta</div>
+                <div class="mini-text">你记住了我说过一次的事情，然后两个月后给我买了。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleItem(item) {
+      const expanded = item.querySelector('.item-expanded');
+      if (!expanded) return;
+
+      const isOpen = item.classList.contains('open');
+
+      if (isOpen) {
+        item.classList.remove('open');
+        expanded.style.display = 'none';
+      } else {
+        item.classList.add('open');
+        expanded.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
